@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>AI 商品审核官 · 审核工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+  <script src="/rules.js" defer></script>
+  <script src="/versions.js" defer></script>
+  <script src="/evaluations.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="/" aria-label="审核工作台首页"><span class="brand-mark">S</span><span>商品审核官<small>AI AUDIT WORKSPACE</small></span></a>
+    <div class="side-caption">工作空间</div>
+    <button id="nav-audit" class="section-nav nav-current" aria-pressed="true"><span class="nav-icon" aria-hidden="true">▤</span> 审核工作台 <span class="nav-dot"></span></button>
+    <button id="nav-compare" class="section-nav" aria-pressed="false"><span class="nav-icon" aria-hidden="true">⇄</span> 结果对比 <span class="nav-dot"></span></button>
+    <button id="nav-rules" class="section-nav" aria-pressed="false"><span class="nav-icon" aria-hidden="true">☷</span> 规则管理 <span class="nav-dot"></span></button>
+    <button id="nav-versions" class="section-nav" aria-pressed="false"><span class="nav-icon" aria-hidden="true">◷</span> 产物版本 <span class="nav-dot"></span></button>
+    <button id="nav-evaluations" class="section-nav" aria-pressed="false"><span class="nav-icon" aria-hidden="true">▦</span> 评估插件 <span class="nav-dot"></span></button>
+    <div class="sidebar-note">公开开发集<small id="source-note">正在读取归档数据</small></div>
+    <div class="side-bottom"><span class="live-dot"></span> 本地工作空间<small>规则协议 1.3.1</small></div>
+  </aside>
+  <main>
+    <header class="topbar"><span id="breadcrumb">商品合规 / 审核工作台</span><div class="top-nav"><label class="sr-only" for="mobile-view">工作台页面</label><select id="mobile-view"><option value="audit">审核工作台</option><option value="compare">结果对比</option><option value="rules">规则管理</option><option value="versions">产物版本</option><option value="evaluations">评估插件</option></select><span class="archive-label">公开样例</span></div></header>
+    <div id="audit-view">
+    <section class="heading"><div><div class="eyebrow">PRODUCT REVIEW</div><h1>让每个结论，有据可查。</h1><p>从规则要求，回到商品材料中的具体证据。</p></div><div class="collection"><strong id="total-count">—</strong><span>条公开审核</span></div></section>
+    <section class="metrics" aria-label="当前筛选结果统计">
+      <div><span>当前审核单元</span><strong id="count-all">—</strong></div>
+      <div><span><i class="dot pass"></i>审核通过</span><strong id="count-pass">—</strong></div>
+      <div><span><i class="dot reject"></i>审核不通过</span><strong id="count-reject">—</strong></div>
+      <div><span><i class="dot ambiguous"></i>待进一步确认</span><strong id="count-ambiguous">—</strong></div>
+    </section>
+    <section class="filters" aria-label="筛选审核">
+      <label>规则<select id="rule-filter"><option value="">全部规则</option></select></label>
+      <label>版本<select id="version-filter"><option value="">全部版本</option></select></label>
+      <label>结论<select id="label-filter"><option value="">全部结论</option><option value="pass">通过</option><option value="reject">不通过</option><option value="ambiguous">待确认</option><option value="error">执行错误</option></select></label>
+      <label class="search-label"><span class="sr-only">搜索样例、理由或审核 ID</span><input id="search" type="search" placeholder="搜索样例、理由或审核 ID"></label>
+      <button id="reset" class="text-button">重置</button>
+    </section>
+    <p id="status" class="status" role="status">正在加载审核结果…</p>
+    <section class="workspace" id="workspace" hidden>
+      <section class="queue panel" aria-label="审核列表"><div class="panel-title"><h2>审核列表</h2><span id="queue-count"></span></div><div id="audit-list"></div></section>
+      <section class="material panel" aria-label="材料证据">
+        <div class="panel-title"><h2>材料证据</h2><a id="open-image" target="_blank" rel="noopener">打开原图 ↗</a></div>
+        <div class="material-controls"><label><span class="sr-only">选择材料源页</span><select id="material-select"></select></label><span id="page-number"></span></div>
+        <div class="image-area"><div class="image-wrap"><img id="source-image" alt=""><div id="bbox" class="bbox" hidden></div></div><p id="image-error" hidden>材料图片加载失败，请检查源文件后刷新页面。</p></div>
+        <div class="image-caption" id="image-caption"></div>
+        <div class="evidence-title"><h3>审核引用</h3><span id="evidence-count"></span></div>
+        <div id="evidence-list" class="evidence-list"></div>
+      </section>
+      <section class="details panel" aria-label="审核详情">
+        <div class="panel-title"><h2>审核详情</h2><span id="rule-badge" class="rule-badge"></span></div>
+        <div class="audit-action">
+          <div class="audit-action-controls">
+            <label class="sr-only" for="audit-run">选择审核记录</label>
+            <select id="audit-run"><option value="">原归档结果</option></select>
+            <button type="button" id="rerun" class="primary-button">重新审核</button>
+          </div>
+          <p id="job-status" role="status" hidden></p>
+        </div>
+        <div class="decision"><span id="decision-label"></span><span id="applicability"></span><h3 id="reason"></h3><div id="reason-code"></div></div>
+        <div class="detail-tabs" role="tablist" aria-label="详情类别"><button id="tab-rule" role="tab" aria-selected="true" aria-controls="tab-content" data-tab="rule">规则原文</button><button id="tab-meta" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="meta">申报信息</button><button id="tab-run" role="tab" aria-selected="false" aria-controls="tab-content" data-tab="run">运行追溯</button></div>
+        <div id="tab-content" class="tab-content" role="tabpanel" aria-labelledby="tab-rule"></div>
+      </section>
+    </section>
+    <div id="empty" class="empty" hidden><h2>暂无符合条件的归档结果</h2><p>可调整筛选条件。当前工作台收录 64 条公开实测，规则库包含 62 个规则版本。</p><button id="empty-reset">查看全部审核</button></div>
+    </div>
+    <section id="compare-view" aria-labelledby="compare-heading" hidden>
+      <div class="heading">
+        <div><h1 id="compare-heading">审核结果对比</h1><p id="comparison-scope"></p></div>
+      </div>
+      <div class="comparison-toolbar">
+        <label>对比范围 <select id="compare-mode"><option value="b001">B001 修复前后归档</option><option value="reruns">原归档与最近重新审核</option></select></label>
+        <button id="refresh-comparison" class="text-button">刷新</button>
+        <button id="export-comparison" class="primary-button" disabled>导出全部 CSV</button>
+      </div>
+      <p id="comparison-status" class="status" role="status"></p>
+      <div id="comparison-report" hidden>
+        <section class="metrics compare-metrics" aria-label="对比统计">
+          <div><span>对比单元</span><strong id="compare-count">—</strong></div>
+          <div><span><i class="dot pass"></i>已修复</span><strong id="compare-repaired">—</strong></div>
+          <div><span><i class="dot reject"></i>新增错误</span><strong id="compare-regression">—</strong></div>
+          <div><span>正确状态未变化</span><strong id="compare-unchanged">—</strong></div>
+        </section>
+        <div class="comparison-toolbar compare-filter">
+          <p id="compare-accuracy"></p>
+          <label>筛选变化 <select id="compare-filter"><option value="">全部</option><option value="repaired">已修复</option><option value="new_error">新增错误</option><option value="unchanged">正确状态未变</option></select></label>
+        </div>
+        <div class="comparison-table panel">
+          <table>
+            <caption class="sr-only">逐条审核差异</caption>
+            <thead><tr><th scope="col">审核样例</th><th scope="col">基线结论</th><th scope="col">候选结论</th><th scope="col">评价变化</th><th scope="col">材料证据</th></tr></thead>
+            <tbody id="compare-rows"></tbody>
+          </table>
+        </div>
+        <p id="comparison-filter-empty" class="status" hidden>该筛选下暂无审核记录。</p>
+      </div>
+    </section>
+    <section id="rules-view" aria-labelledby="rules-heading" hidden>
+      <div class="heading"><div><h1 id="rules-heading">进阶规则管理</h1><p id="rule-coverage"></p></div></div>
+      <div class="comparison-toolbar rule-actions">
+        <button id="import-default" class="primary-button">导入主办方规则</button>
+        <button id="import-file" class="secondary-button">导入 JSONL</button>
+        <input id="rule-upload" type="file" accept=".jsonl,application/json" aria-label="规则 JSONL 文件" hidden>
+        <button id="build-all" class="secondary-button">批量构建</button>
+        <button id="refresh-rules" class="text-button">刷新</button>
+      </div>
+      <p id="rule-status" class="status" role="status"></p>
+      <div id="rule-operation" class="rule-operation panel" hidden>
+        <div id="operation-title"></div><div id="operation-meta" class="case-rule"></div>
+      </div>
+      <div id="rules-content" hidden>
+        <section class="metrics compare-metrics" aria-label="进阶规则构建状态">
+          <div><span>待导入</span><strong id="rule-count-awaiting_import">—</strong></div>
+          <div><span>待构建</span><strong id="rule-count-pending">—</strong></div>
+          <div><span><i class="dot pass"></i>已构建</span><strong id="rule-count-built">—</strong></div>
+          <div><span><i class="dot reject"></i>构建失败</span><strong id="rule-count-error">—</strong></div>
+        </section>
+        <details id="rule-import-report" class="panel import-report" hidden>
+          <summary id="rule-import-summary"></summary>
+          <div class="comparison-table">
+            <table><thead><tr><th scope="col">文件行号</th><th scope="col">规则 ID</th><th scope="col">错误码</th><th scope="col">记录 ID</th></tr></thead><tbody id="rule-import-errors"></tbody></table>
+          </div>
+        </details>
+        <div class="comparison-toolbar compare-filter">
+          <label>构建状态 <select id="rule-filter-status"><option value="">全部</option><option value="built">已构建</option><option value="pending">待构建</option><option value="error">构建失败</option><option value="awaiting_import">待导入</option></select></label>
+          <label>查找规则 <input id="rule-search" type="search" placeholder="规则 ID 或名称"></label>
+        </div>
+        <div class="comparison-table panel">
+          <table>
+            <caption class="sr-only">进阶规则和执行产物</caption>
+            <thead><tr><th scope="col">规则</th><th scope="col">版本</th><th scope="col">构建状态</th><th scope="col">执行产物或失败原因</th><th scope="col">操作</th></tr></thead>
+            <tbody id="rule-rows"></tbody>
+          </table>
+        </div>
+        <p id="rule-empty" class="status" hidden>该筛选下暂无规则。</p>
+      </div>
+    </section>
+    <section id="versions-view" aria-labelledby="versions-heading" hidden>
+      <div class="heading"><div><h1 id="versions-heading">审核产物版本</h1><p id="version-scope">R050 v3.0 · 组件与型号配对</p></div></div>
+      <label for="version-rule">验证案例</label>
+      <select id="version-rule"><option value="R050@3.0">R050 · 组件与型号配对</option><option value="B001@3.1">B001 v3.1 · 证明日期与遮挡</option></select>
+      <p id="version-status" class="status" role="status"></p>
+      <div id="version-content" hidden>
+        <div class="version-cards">
+          <section class="panel version-card"><h2>当前使用</h2><div id="version-active"></div><button id="use-ledger" class="secondary-button">切回台账产物</button></section>
+          <section class="panel version-card"><h2>冻结基线</h2><div id="version-baseline"></div><button id="rollback-version" class="secondary-button">回滚到基线</button></section>
+          <section class="panel version-card"><h2>候选产物</h2><div id="version-candidate"></div><button id="activate-version" class="primary-button">激活候选</button></section>
+        </div>
+        <section class="panel version-section" aria-labelledby="validation-heading">
+          <div class="version-section-title"><div><h2 id="validation-heading">回归验证</h2><p id="validation-scope"></p></div><button id="validate-version" class="primary-button">运行验证</button></div>
+          <div id="validation-result" aria-live="polite"></div>
+          <div id="version-feedback"></div>
+        </section>
+        <section class="panel version-section" aria-labelledby="switch-heading">
+          <div class="version-section-title"><h2 id="switch-heading">切换记录</h2></div><div id="version-history"></div>
+        </section>
+      </div>
+    </section>
+    <section id="evaluations-view" aria-labelledby="evaluations-heading" hidden>
+      <div class="heading"><div><h1 id="evaluations-heading">评估插件</h1><p>使用 64 条归档预测和 B001 修复前后的归档进行离线评估。</p></div>
+        <button id="run-evaluations" class="primary-button" disabled>运行公开评估</button>
+      </div>
+      <p id="evaluation-status" class="status" role="status"></p>
+      <div id="evaluation-config" class="panel evaluation-config" aria-label="插件开关"></div>
+      <section class="panel version-section">
+        <div class="version-section-title">
+          <h2>评估报告</h2>
+          <div class="evaluation-actions">
+            <label class="sr-only" for="evaluation-history">历史评估任务</label>
+            <select id="evaluation-history"><option value="">暂无历史</option></select>
+            <a id="evaluation-download" hidden>下载 JSON</a>
+          </div>
+        </div>
+        <p id="evaluation-run-id"></p>
+        <div id="evaluation-reports" class="version-cards"></div>
+      </section>
+    </section>
+    <footer>AI 商品审核官 <span>本地工作空间</span></footer>
+  </main>
+</body>
+</html>

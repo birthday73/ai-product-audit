@@ -1,0 +1,104 @@
+{
+  "R005@3.0": {
+    "operation": "supplement_view",
+    "source_roles": ["package_photos", "tag_photos"],
+    "fields": ["待核验字段", "关联型号", "关联材料编号", "目标遮挡"],
+    "target_metadata_key": "target_field",
+    "extraction_hint": "待核验字段按输入指定的名称在每张图里读取。关联型号与关联材料编号分别读取目标同一标签上的可见字段；不能用运输记录、档案号、批次备注或相似版式作为身份。目标遮挡是视觉观察项，可见遮挡物盖住待核验字段时用 readable 且 value 为“有遮挡”，清楚可见待核验字段未被遮盖时用 readable 且 value 为“无遮挡”。模糊、裁切或看不清是否存在遮挡物时用 unreadable。"
+  },
+  "R010@3.0": {
+    "operation": "primary_model",
+    "fields": ["主型号", "兼容型号"],
+    "declared_key": "declared_model"
+  },
+  "R013@3.0": {
+    "operation": "material_number",
+    "fields": ["材料编号"],
+    "extraction_hint": "只抄录包装上标为材料编号的原值，不抄字段名。保留大写、小写、连字符、前导零以及肉眼可辨的错误字符。不从无关的批次号、运输单或档案号取值。"
+  },
+  "R014@3.0": {
+    "operation": "batch_number",
+    "fields": ["批次号"],
+    "sequence_digits": 3
+  },
+  "R021@3.0": {
+    "operation": "same_label",
+    "fields": ["型号", "材料编号", "标签边界关系"],
+    "boundary_values": {"same": "同一边框", "separate": "独立边框", "no_label": "无标签边界"},
+    "extraction_hint": "型号与材料编号按图抄录。标签边界关系是视觉观察项。两个字段都在同一条清晰闭合标签边框内时，该项为 readable，value 为“同一边框”。两个字段分别有各自闭合边框时，value 为“独立边框”；紧挨着的两条横框也分开计算。两个字段都看清且确定没有符合要求的标签边界时，value 为“无标签边界”。灰色遮挡条遮住了标签外缘时，边界关系为 unreadable，即使两行还能看清。大面积包装轮廓不算标签边框。若字段明确缺失，标签边界关系为 missing。边界关系的 bbox 应定位到图中相关标签或边界区域。"
+  },
+  "R026@3.0": {
+    "operation": "triangle_dot",
+    "fields": ["闭合三角边框", "框内实心点数", "框外实心点数"],
+    "extraction_hint": "这三项均为图形观察。找包装上由三条边和实心圆点组成的候选图标，只观察图标区域，忽略文字标点和外侧矩形。若三角形三条边首尾闭合，闭合三角边框为 readable，value 为“闭合”；边框缺边或明确缺失时分别为“不闭合”或 missing。框内实心点数、框外实心点数各自独立计数，使用数字字符串。三角形没有点时数量为“0”。不能把位于三角形外、但在图标矩形内的点计为框内点。边缘遮挡而无法计数时用 unreadable。"
+  },
+  "R031@3.0": {
+    "operation": "fixed_warning",
+    "fields": ["练习使用警示语"],
+    "expected_text": "仅供练习使用",
+    "extraction_hint": "在包装印刷文字中寻找有关练习用途的警示语，可以是独立短句，也可以出现在一段话里。逐字抄录包含候选语的连续文字，保留字符间换行，不能拼接不相连的文字块。缺字、同音字或缩写也原样抄录。候选语部分被遮挡时标 unreadable。包装检查范围完整清晰且没有候选语时标 missing。"
+  },
+  "R035@3.0": {
+    "operation": "exact_warning_by_language",
+    "fields": ["中文防潮提示", "英文防潮提示"],
+    "language_key": "language_mode",
+    "required_by_mode": {
+      "中文": ["中文防潮提示"],
+      "英文": ["英文防潮提示"],
+      "双语": ["中文防潮提示", "英文防潮提示"]
+    },
+    "expected_text": {"中文防潮提示": "保持干燥", "英文防潮提示": "Keep dry"},
+    "extraction_hint": "防潮提示可能直接印成独立短句，前面没有字段名或冒号。按语言分别照抄图中的短句，保留英文大小写、词间空格和原词。看到了小写就输出小写，不能替图片改错，也不能用中文翻译补英文。完整画面只见一种语言时，另一语言为 missing；若区域被挡而不能确认，标 unreadable。"
+  },
+  "R039@3.0": {
+    "operation": "height_range_contains",
+    "fields": ["可调高度区间"],
+    "declared_key": "declared_height_cm",
+    "unit_to_mm": {"cm": 10, "厘米": 10, "mm": 1, "毫米": 1},
+    "extraction_hint": "查包装上的可调高度，按图抄录上下限、区间连接符及可见单位，只抄区间值，不抄字段名，不换算、不比较申报；区间写作 100–200 mm 时，两端范围与单位都保留。其余尺寸不是可调高度。"
+  },
+  "R041@3.0": {
+    "operation": "compare_mass",
+    "fields": ["标称重量"],
+    "faces": ["front", "back"],
+    "unit_to_g": {"g": "1", "kg": "1000", "克": "1", "千克": "1000"},
+    "max_fraction": "0.01"
+  },
+  "R048@3.0": {
+    "operation": "withdrawal_date",
+    "source_roles": ["certificate_pages"],
+    "fields": ["签发日", "有效起始日", "有效截止日"],
+    "withdrawal_key": "withdrawal_date"
+  },
+  "R050@3.0": {
+    "operation": "component_pairs",
+    "observation_type": "component_table",
+    "source_roles": ["certificate_pages"],
+    "declared_key": "declared_components"
+  },
+  "R052@3.0": {
+    "operation": "model_specifications",
+    "observation_type": "specification_table",
+    "source_roles": ["package_photos", "product_photos", "certificate_pages"],
+    "declared_key": "declared_model"
+  },
+  "R054@3.0": {
+    "operation": "proof_contact_conflict",
+    "source_roles": ["certificate_pages"],
+    "fields": ["材料编号", "联系方名称", "文件状态"],
+    "extraction_hint": "逐份读取证明的材料编号和联系方名称，保留全称，不抄签发日期。文件状态仅观察作废标记：清晰可见文件范围且未见作废标记时填 readable 和“未作废”，清晰可见文件已作废时填 readable 和“作废”，无法确定是否作废时填 unreadable 和 null。"
+  },
+  "R057@3.0": {
+    "operation": "number_on_package_or_tag",
+    "verify_connection_gap": true,
+    "source_roles": ["package_photos", "tag_photos", "product_photos"],
+    "fields": ["包装材料编号", "附签材料编号", "附签连接关系"],
+    "extraction_hint": "逐图定位实际包装表面及独立附签，分别记录两处的材料编号，另一处不可代填，型号也不可代替编号。先辨认附签和包装本体。两者之间有连续的线、绳或其他固定件且接触两端，关系填 readable 和“已连接”；能够完整看清连接区域且没有完整固定件或线中间可见空隙，填 readable 和“已断开”；有附签但连接区域被遮挡、裁切或读不清时填 unreadable；完整视图确认没有附签时连接关系填 missing。使用当前图像中可见的关系，不跨图补字段。"
+  },
+  "R060@3.0": {
+    "operation": "undefined_size",
+    "source_roles": ["package_photos", "tag_photos"],
+    "fields": ["外包装上的型号", "附签上的型号"],
+    "extraction_hint": "两个键表示型号字段的载体。分别检查包装表面与独立附签，读取相应位置上印刷的“型号”值。标签嵌在连续包装表面内是外包装；与包装轮廓分离的卡片是附签，即使有线连接。不能用图片标题或材料角色代替画面判断。如果画面完整、未见附签，也没有遮挡或裁切线索，附签键可标 missing；若某个载体或其型号被遮挡或未拍全，标 unreadable。批次或档案号不算型号。"
+  }
+}

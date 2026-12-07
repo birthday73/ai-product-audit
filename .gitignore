@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+Q2/prototype/build*/
+Q2/prototype/results/
+Q2/prototype/submission/
+Q2/prototype/predictions*.jsonl*
+Q2/prototype/annotations*.jsonl*
+O2_AI商品审核官_资料包/
