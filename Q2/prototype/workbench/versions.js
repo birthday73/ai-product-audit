@@ -112,7 +112,7 @@ async function versionAction(action) {
     if (!response.ok) throw new Error(result.error);
     await refreshVersions();
   } catch (error) {
-    const messages = { missing_api_key: "请在启动工作台的 PowerShell 中配置同济 API Key 后重启。",
+    const messages = { missing_api_key: "请在启动工作台的终端配置模型供应商的 API Key 后重启。",
       candidate_validation_required: "候选需通过当前版本的公开验证后才能激活。" };
     $("version-status").textContent = messages[error.message] || "操作失败，请重新打开本页确认状态。";
   } finally {

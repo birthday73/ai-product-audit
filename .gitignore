@@ -7,6 +7,7 @@ __pycache__/
 *.key
 *.pfx
 Q2/prototype/build*/
+Q2/prototype/config.local.json
 Q2/prototype/results/
 Q2/prototype/submission/
 Q2/prototype/predictions*.jsonl*

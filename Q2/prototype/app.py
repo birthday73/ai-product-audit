@@ -49,11 +49,12 @@ class ModelResponseError(RuntimeError):
 
 
 def model_call(text,task,inputdir,model,base_url=None,reasoning_effort=None):
+ model = model or os.environ.get('OPENAI_MODEL', '').strip()
  if not model:raise RuntimeError('model_not_configured')
- endpoint = base_url or os.environ.get('OPENAI_BASE_URL')
+ endpoint = base_url or os.environ.get('OPENAI_BASE_URL', '').strip()
  if not endpoint:raise RuntimeError('gateway_not_configured')
- api_key = os.environ.get('OPENAI_API_KEY', '')
- if base_url and not api_key.strip():raise RuntimeError('api_key_not_configured')
+ api_key = os.environ.get('OPENAI_API_KEY', '').strip()
+ if base_url and not api_key:raise RuntimeError('api_key_not_configured')
  content=[{'type':'text','text':text}]
  for m in task['materials']:
   path=(inputdir/m['relative_path']).resolve()
@@ -64,10 +65,13 @@ def model_call(text,task,inputdir,model,base_url=None,reasoning_effort=None):
  payload={'model':model,'messages':[{'role':'user','content':message_content}],'temperature':0,'max_tokens':4096}
  if reasoning_effort is not None:
   payload['reasoning_effort'] = reasoning_effort
+ headers = {'Content-Type': 'application/json'}
+ if api_key:
+  headers['Authorization'] = 'Bearer ' + api_key
  req = urllib.request.Request(
   endpoint.rstrip('/') + '/chat/completions',
   data=json.dumps(payload).encode(),
-  headers={'Content-Type': 'application/json', 'Authorization': 'Bearer ' + api_key},
+  headers=headers,
  )
  obj = request_model_json(req, api_key)
  choice = obj['choices'][0]
